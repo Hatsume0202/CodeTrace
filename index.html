@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeTrace - 代码溯源检测</title>
+    <meta name="description" content="CodeTrace 轻量级代码溯源检测工具 — AI生成检测 · 开源相似度 · License合规">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo-section">
+                <div class="logo-icon">
+                    <svg width="42" height="42" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="2" y="2" width="38" height="38" rx="10" stroke="#6c63ff" stroke-width="3" fill="none"/>
+                        <path d="M13 21L18 26L29 15" stroke="#00d4ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="30" cy="12" r="6" fill="#6c63ff" opacity="0.3"/>
+                        <circle cx="30" cy="12" r="3" fill="#6c63ff"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>CodeTrace <span class="zh-title">代码溯源检测</span></h1>
+                </div>
+            </div>
+            <p class="subtitle">轻量级代码溯源检测工具 &nbsp;|&nbsp; AI生成检测 · 开源相似度 · License合规</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+
+        <!-- Input Section -->
+        <section class="input-section" id="inputSection">
+            <div class="card input-card">
+                <div class="input-header">
+                    <label for="codeInput" class="input-label">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                        粘贴代码进行分析
+                    </label>
+                    <span class="input-hint">支持 Python、JavaScript、Java 等主流语言</span>
+                </div>
+                <textarea
+                    id="codeInput"
+                    class="code-input"
+                    placeholder="在此粘贴代码...&#10;&#10;支持语言：Python, JavaScript, TypeScript, Java, Go, Rust, C/C++&#10;&#10;提示：按 Ctrl+Enter 快速提交检测"
+                    spellcheck="false"
+                    rows="14"
+                ></textarea>
+                <div class="input-actions">
+                    <div class="input-stats">
+                        <span id="charCount">0 字符</span>
+                        <span id="lineCount">0 行</span>
+                    </div>
+                    <div class="input-buttons">
+                        <button type="button" id="clearBtn" class="btn btn-outline" title="清空代码">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                            清空
+                        </button>
+                        <button type="button" id="analyzeBtn" class="btn btn-primary">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            开始检测
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading Spinner -->
+        <div class="loading-overlay" id="loadingOverlay" style="display:none;">
+            <div class="spinner-container">
+                <div class="spinner">
+                    <div class="spinner-ring"></div>
+                    <div class="spinner-ring spinner-ring-inner"></div>
+                </div>
+                <p class="spinner-text">正在分析代码特征...</p>
+            </div>
+        </div>
+
+        <!-- Results Section (initially hidden) -->
+        <section class="results-section" id="resultsSection" style="display:none;">
+
+            <!-- Overall Result Card -->
+            <div class="card result-card overall-card" id="overallCard">
+                <div class="overall-header">
+                    <h2 class="section-title">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><path d="M12 2a10 10 0 1 0 10 10"/></svg>
+                        检测结果总览
+                    </h2>
+                    <span class="risk-badge" id="riskBadge">低风险</span>
+                </div>
+                <div class="overall-body">
+                    <div class="progress-ring-container">
+                        <div class="progress-ring" id="progressRing">
+                            <span class="progress-value" id="progressValue">0%</span>
+                        </div>
+                        <p class="progress-label">AI 生成概率</p>
+                    </div>
+                    <div class="overall-summary" id="overallSummary">
+                        <p class="summary-text">分析结果摘要将显示在这里。</p>
+                        <div class="summary-details">
+                            <div class="summary-item">
+                                <span class="summary-key">判定结果</span>
+                                <span class="summary-val" id="summaryVerdict">-</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-key">置信度</span>
+                                <span class="summary-val" id="summaryConfidence">-</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-key">扫描行数</span>
+                                <span class="summary-val" id="summaryLines">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dimension Cards -->
+            <div class="dimensions-grid">
+                <!-- AI Detection Card -->
+                <div class="card dimension-card" id="aiCard">
+                    <div class="dimension-header">
+                        <div class="dimension-icon ai-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-8 8c0 3 2 5 5 7l3 3 3-3c3-2 5-4 5-7a8 8 0 0 0-8-8z"/><circle cx="12" cy="10" r="3"/></svg>
+                        </div>
+                        <div>
+                            <h3 class="dimension-title">AI检测分析</h3>
+                            <p class="dimension-desc">检测代码是否由AI生成</p>
+                        </div>
+                        <span class="dimension-score" id="aiScore">0%</span>
+                    </div>
+                    <div class="dimension-body">
+                        <div class="radar-chart-container">
+                            <div class="radar-chart" id="radarChart"></div>
+                        </div>
+                        <div class="factors-list" id="aiFactors">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Open Source Card -->
+                <div class="card dimension-card" id="ossCard">
+                    <div class="dimension-header">
+                        <div class="dimension-icon oss-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12l2 2 4-4"/></svg>
+                        </div>
+                        <div>
+                            <h3 class="dimension-title">开源相似度匹配</h3>
+                            <p class="dimension-desc">检测与已知开源项目的相似度</p>
+                        </div>
+                        <span class="dimension-score" id="ossScore">0%</span>
+                    </div>
+                    <div class="dimension-body">
+                        <div class="oss-matches" id="ossMatches">
+                            <p class="empty-state">未检测到明显匹配。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- License Card -->
+                <div class="card dimension-card" id="licenseCard">
+                    <div class="dimension-header">
+                        <div class="dimension-icon license-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>
+                        </div>
+                        <div>
+                            <h3 class="dimension-title">License合规检查</h3>
+                            <p class="dimension-desc">检测代码许可证与合规性</p>
+                        </div>
+                        <span class="dimension-score" id="licenseScore">-</span>
+                    </div>
+                    <div class="dimension-body">
+                        <div class="license-info" id="licenseInfo">
+                            <p class="empty-state">未检测到许可证信息。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Details -->
+            <div class="card details-card" id="detailsCard">
+                <h3 class="section-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    详细分析报告
+                </h3>
+                <div id="analysisDetails">
+                    <div class="detail-grid" id="detailGrid">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p class="copyright">&copy; 2026 CodeTrace. All rights reserved.</p>
+                <p class="footer-tagline">轻量级代码溯源检测工具 &mdash; 纯前端实现，代码不上传服务器</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast notification -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
